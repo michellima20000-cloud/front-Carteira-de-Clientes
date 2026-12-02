@@ -2109,6 +2109,20 @@ svg {
   margin: 0;
   color: var(--text-soft);
   font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qr-connect__code-alternative p {
+  margin: 0;
+}
+
+.qr-connect__pairing-code {
+  font-size: 1.5rem;
+  letter-spacing: 0.24em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text);
 }
 
 .copy-field {

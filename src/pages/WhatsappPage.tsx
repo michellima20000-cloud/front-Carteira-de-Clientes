@@ -72,6 +72,7 @@ export function WhatsappPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<WhatsappTestResult | null>(null);
+  const [pairPhone, setPairPhone] = useState('');
   const [form, setForm] = useState({
     phoneNumber: '',
     phoneNumberId: '',
@@ -166,6 +167,37 @@ export function WhatsappPage() {
       setNotice('WhatsApp desconectado.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível desconectar o WhatsApp.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /**
+   * Código de pareamento: alternativa ao QR Code para quem não consegue
+   * usar a câmera. O número precisa estar com DDD e código do país.
+   */
+  async function handlePair(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const phone = pairPhone.replace(/\D/g, '');
+    if (phone.length < 8) {
+      setError('Informe o número do celular com DDD e código do país (só números).');
+      return;
+    }
+
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await whatsappApi.pairQr(phone);
+      setQr(result);
+      setNotice(
+        result.pairingCode
+          ? `Código de pareamento: ${result.pairingCode}. Digite-o no WhatsApp → Aparelhos conectados → Conectar com número de telefone.`
+          : 'O servidor não devolveu o código de pareamento. Tente novamente.',
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível gerar o código de pareamento.');
     } finally {
       setBusy(false);
     }
@@ -340,10 +372,43 @@ export function WhatsappPage() {
                 )}
 
                 {qr?.pairingCode && (
-                  <p className="qr-connect__code-alternative">
-                    Não consegue ler? Use o código de pareamento:{' '}
-                    <strong>{qr.pairingCode}</strong>
-                  </p>
+                  <div className="qr-connect__code-alternative">
+                    <p>
+                      Não consegue ler o QR Code? Use o código de pareamento no WhatsApp →
+                      Aparelhos conectados → Conectar com número de telefone.
+                    </p>
+                    <p className="qr-connect__pairing-code">
+                      <strong>{qr.pairingCode}</strong>
+                    </p>
+                  </div>
+                )}
+
+                {!qrConnected && (
+                  <form className="form-stack" onSubmit={handlePair} noValidate>
+                    <div className="field-group">
+                      <label htmlFor="wa-pair-phone">Conectar com código (sem câmera)</label>
+                      <div className="input-wrap">
+                        <input
+                          id="wa-pair-phone"
+                          type="tel"
+                          inputMode="numeric"
+                          value={pairPhone}
+                          onChange={(event) => setPairPhone(event.target.value)}
+                          placeholder="5511999999999"
+                          autoComplete="off"
+                        />
+                      </div>
+                      <span className="field-hint">
+                        Com DDD e código do país, só números. O servidor devolve um código de 8
+                        dígitos para digitar no celular.
+                      </span>
+                    </div>
+                    <div className="form-actions-row">
+                      <button className="button button--secondary" type="submit" disabled={busy}>
+                        {busy ? 'Gerando...' : 'Gerar código de pareamento'}
+                      </button>
+                    </div>
+                  </form>
                 )}
 
                 {qr?.error && (

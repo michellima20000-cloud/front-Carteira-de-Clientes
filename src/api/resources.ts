@@ -545,6 +545,8 @@ export type QrSessionStatus =
   | 'DISCONNECTED'
   | 'ERROR';
 
+export type WhatsappProviderName = 'baileys' | 'evolution';
+
 export interface QrSessionState {
   status: QrSessionStatus;
   qr: string | null;
@@ -555,6 +557,10 @@ export interface QrSessionState {
   storage: 'ok' | 'unavailable';
   /** Detalhe do erro de persistência. */
   storageError?: string | null;
+  /** Provedor ativo no servidor (Baileys ou gateway Evolution). */
+  provider?: WhatsappProviderName;
+  /** `false` quando o provedor ativo está sem credenciais configuradas. */
+  providerAvailable?: boolean;
   updatedAt: string;
 }
 
@@ -601,6 +607,15 @@ export const whatsappApi = {
 
   refreshQr(signal?: AbortSignal) {
     return apiRequest<QrSessionState>('/whatsapp/qr/refresh', { method: 'POST', signal });
+  },
+
+  /** Código de pareamento de 8 dígitos (alternativa ao QR Code). */
+  pairQr(phone: string, signal?: AbortSignal) {
+    return apiRequest<QrSessionState>('/whatsapp/qr/pair', {
+      method: 'POST',
+      body: { phone },
+      signal,
+    });
   },
 
   disconnectQr(signal?: AbortSignal) {
