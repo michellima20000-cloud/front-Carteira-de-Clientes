@@ -561,6 +561,14 @@ export interface QrSessionState {
   provider?: WhatsappProviderName;
   /** `false` quando o provedor ativo está sem credenciais configuradas. */
   providerAvailable?: boolean;
+  /** O WhatsApp já confirmou o pareamento deste socket. */
+  registered?: boolean;
+  /** O WebSocket com o WhatsApp está aberto. */
+  socketOpen?: boolean;
+  /** Última queda registrada (código e motivo). */
+  lastDisconnect?: { code: number | null; reason: string | null; at: string } | null;
+  /** Quando o QR Code atual foi gerado. */
+  qrGeneratedAt?: string | null;
   updatedAt: string;
 }
 

@@ -242,6 +242,30 @@ export function WhatsappPage() {
   const qrConnected = qr?.status === 'CONNECTED';
   const metaConnected = config?.connected ?? false;
 
+  // Há quanto tempo o QR Code atual está esperando o usuário escanear.
+  const qrAgeSeconds = qr?.qrGeneratedAt
+    ? Math.max(0, Math.round((Date.now() - new Date(qr.qrGeneratedAt).getTime()) / 1000))
+    : null;
+
+  /**
+   * Dica contextual: quase sempre o escaneamento só é concluído depois de
+   * o usuário confirmar o link no celular — sem isso a tela fica parada em
+   * "Aguardando leitura" e parece que não conectou.
+   */
+  const scanHint = (() => {
+    if (qrConnected) return null;
+    if (qr?.status === 'AWAITING_SCAN' && qrAgeSeconds !== null && qrAgeSeconds > 30) {
+      return 'Escaneou o QR Code? No celular, abra Aparelhos conectados e toque em Continuar para concluir o pareamento. Se o celular avisar que o número já está conectado, desconecte o outro dispositivo primeiro.';
+    }
+    if (qr?.status === 'AWAITING_SCAN' && qr.socketOpen === false) {
+      return 'A conexão com o WhatsApp caiu no servidor. Gere um novo QR Code para continuar.';
+    }
+    if (qr?.status === 'DISCONNECTED' && qr.lastDisconnect) {
+      return `A última queda foi o código ${qr.lastDisconnect.code ?? 'desconhecido'}${qr.lastDisconnect.reason ? ` (${qr.lastDisconnect.reason})` : ''}. Gere um novo QR Code para reconectar.`;
+    }
+    return null;
+  })();
+
   return (
     <AppShell>
       <PageHeader
@@ -417,6 +441,8 @@ export function WhatsappPage() {
                   </Feedback>
                 )}
 
+                {scanHint && <Feedback tone="warning">{scanHint}</Feedback>}
+
                 {qr?.storage === 'unavailable' && (
                   <Feedback tone="warning">
                     A sessão não está sendo salva no servidor. Depois de um reinício será
@@ -453,6 +479,51 @@ export function WhatsappPage() {
               número ainda não está na carteira.
             </p>
           </Panel>
+
+          {!qrConnected && (
+            <Panel title="Diagnóstico da conexão">
+              <p className="panel__description">
+                Se a conexão travar, estes dados dizem exatamente onde ela parou.
+              </p>
+              <dl className="detail-list">
+                <div>
+                  <dt>Status</dt>
+                  <dd>{STATUS_LABELS[qr?.status ?? 'IDLE']}</dd>
+                </div>
+                <div>
+                  <dt>Conexão com o WhatsApp</dt>
+                  <dd>{qr?.socketOpen ? 'Aberta' : 'Fechada'}</dd>
+                </div>
+                <div>
+                  <dt>Pareamento confirmado</dt>
+                  <dd>{qr?.registered ? 'Sim' : 'Não'}</dd>
+                </div>
+                <div>
+                  <dt>QR Code gerado às</dt>
+                  <dd>
+                    {qr?.qrGeneratedAt
+                      ? new Date(qr.qrGeneratedAt).toLocaleTimeString('pt-BR')
+                      : '—'}
+                    {qrAgeSeconds !== null ? ` (há ${qrAgeSeconds}s)` : ''}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Última queda</dt>
+                  <dd>
+                    {qr?.lastDisconnect
+                      ? `código ${qr.lastDisconnect.code ?? 'desconhecido'}${
+                          qr.lastDisconnect.reason ? ` — ${qr.lastDisconnect.reason}` : ''
+                        }`
+                      : '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Provedor</dt>
+                  <dd>{qr?.provider === 'evolution' ? 'Evolution Go' : 'Baileys (WhatsApp Web)'}</dd>
+                </div>
+              </dl>
+            </Panel>
+          )}
         </>
       ) : (
         <>
