@@ -569,7 +569,15 @@ export interface QrSessionState {
   lastDisconnect?: { code: number | null; reason: string | null; at: string } | null;
   /** Quando o QR Code atual foi gerado. */
   qrGeneratedAt?: string | null;
+  /** Últimos eventos da sessão (diagnóstico passo a passo). */
+  events?: SessionEvent[];
   updatedAt: string;
+}
+
+export interface SessionEvent {
+  at: string;
+  event: string;
+  detail: string | null;
 }
 
 export const whatsappApi = {

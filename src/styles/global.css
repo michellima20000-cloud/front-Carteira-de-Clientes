@@ -2125,6 +2125,31 @@ svg {
   color: var(--text);
 }
 
+.qr-diagnosis__titulo {
+  margin: 18px 0 8px;
+}
+
+.qr-diagnosis__eventos {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.qr-diagnosis__eventos li {
+  list-style: disc;
+}
+
+.qr-diagnosis__hora {
+  display: inline-block;
+  min-width: 62px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text);
+}
+
 .copy-field {
   display: flex;
   align-items: center;

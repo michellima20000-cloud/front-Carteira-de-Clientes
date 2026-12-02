@@ -522,6 +522,25 @@ export function WhatsappPage() {
                   <dd>{qr?.provider === 'evolution' ? 'Evolution Go' : 'Baileys (WhatsApp Web)'}</dd>
                 </div>
               </dl>
+
+              {qr?.events && qr.events.length > 0 && (
+                <>
+                  <p className="panel__description qr-diagnosis__titulo">Histórico da sessão</p>
+                  <ol className="qr-diagnosis__eventos">
+                    {[...qr.events].reverse().map((evento, index) => (
+                      <li key={`${evento.at}-${index}`}>
+                        <span className="qr-diagnosis__hora">
+                          {new Date(evento.at).toLocaleTimeString('pt-BR')}
+                        </span>
+                        <span>
+                          <strong>{evento.event}</strong>
+                          {evento.detail ? ` — ${evento.detail}` : ''}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
             </Panel>
           )}
         </>
