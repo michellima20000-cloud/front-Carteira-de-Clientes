@@ -193,7 +193,7 @@ export function WhatsappPage() {
       setQr(result);
       setNotice(
         result.pairingCode
-          ? `Código de pareamento: ${result.pairingCode}. Digite-o no WhatsApp → Aparelhos conectados → Conectar com número de telefone.`
+          ? `Código de pareamento: ${result.pairingCode}. No WhatsApp: Aparelhos conectados → Conectar com número de telefone → Conectar com código de 8 dígitos.`
           : 'O servidor não devolveu o código de pareamento. Tente novamente.',
       );
     } catch (err) {
@@ -398,8 +398,9 @@ export function WhatsappPage() {
                 {qr?.pairingCode && (
                   <div className="qr-connect__code-alternative">
                     <p>
-                      Não consegue ler o QR Code? Use o código de pareamento no WhatsApp →
-                      Aparelhos conectados → Conectar com número de telefone.
+                      Não consegue ler o QR Code? Use o <strong>código de pareamento</strong>: no
+                      WhatsApp, vá em Aparelhos conectados → Conectar com número de telefone →{' '}
+                      <strong>Conectar com código de 8 dígitos</strong>.
                     </p>
                     <p className="qr-connect__pairing-code">
                       <strong>{qr.pairingCode}</strong>
@@ -455,19 +456,28 @@ export function WhatsappPage() {
 
             <ol className="step-list">
               <li>
-                No celular, abra o <strong>WhatsApp</strong> e toque em{' '}
-                <strong>Aparelhos conectados</strong>.
+                Abra o <strong>app do WhatsApp</strong> no celular —{' '}
+                <strong>não use a câmera do sistema</strong> (a câmera comum não sabe parear).
               </li>
               <li>
-                Toque em <strong>Conectar com número de telefone</strong> e escolha{' '}
-                <strong>Conectar com QR Code</strong>.
+                No WhatsApp, toque em <strong>Aparelhos conectados</strong> (ícone de computador) e
+                depois em <strong>Conectar com número de telefone</strong>.
               </li>
               <li>
-                Aponte a câmera do celular para o QR Code acima. O número aparece como
-                conectado em poucos segundos.
+                Escolha <strong>Ler QR Code</strong> e aponte a câmera que abriu <em>dentro</em> do
+                WhatsApp para o QR Code acima.
               </li>
               <li>
-                A sessão fica salva: não será preciso escanear de novo a cada deploy.
+                <strong>Toque em “Continuar” / “OK” no celular</strong> para confirmar o
+                pareamento. Sem essa confirmação o servidor nunca conclui a conexão.
+              </li>
+              <li>
+                Se o celular disser <strong>“QR Code inválido”</strong>, volte na tela e clique em{' '}
+                <strong>Gerar novo QR Code</strong> (o código gira a cada ~1 minuto).
+              </li>
+              <li>
+                Se o celular disser <strong>“este número já está conectado”</strong>, desconecte
+                primeiro o outro dispositivo em <strong>Aparelhos conectados</strong>.
               </li>
             </ol>
           </Panel>
